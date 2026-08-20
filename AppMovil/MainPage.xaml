@@ -1,0 +1,47 @@
+﻿<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+ xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+ x:Class="AppDeTareas.MainPage">
+    <!-- 6 filas ahora: se agregó una fila "Auto" extra para el nuevo botón -->
+    <Grid Padding="20" RowSpacing="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
+        <!-- NUEVO: navega hacia la pantalla de categorías -->
+        <Button Grid.Row="0" Text="Gestionar categorías"
+ Clicked="OnGestionarCategoriasClicked" />
+        <Label Grid.Row="1" Text="Mi Lista de Tareas"
+ FontSize="24" HorizontalTextAlignment="Center" />
+        <Entry Grid.Row="2" Placeholder="Escribe una nueva tarea"
+ Text="{Binding NuevaTarea}" />
+        <Picker Grid.Row="3" Title="Selecciona una categoría"
+ ItemsSource="{Binding Categorias}"
+ ItemDisplayBinding="{Binding Nombre}"
+ SelectedItem="{Binding CategoriaSeleccionada}" />
+        <Button Grid.Row="4" Text="Agregar"
+ Command="{Binding AgregarTareaCommand}" />
+        <CollectionView Grid.Row="5" ItemsSource="{Binding TareasAgrupadas}"
+IsGrouped="True">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate>
+                    <Label Text="{Binding NombreCategoria}"
+ FontSize="18" FontAttributes="Bold"
+TextColor="{Binding Color, Converter={StaticResource
+HexToColorConverter}}"
+ Padding="0,10,0,4" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,4">
+                        <CheckBox Grid.Column="0"
+ IsChecked="{Binding Completada}"
+CheckedChanged="OnTareaCheckedChanged" />
+                        <Label Grid.Column="1" Text="{Binding Nombre}"
+ VerticalOptions="Center" />
+                        <Button Grid.Column="2" Text="Eliminar" FontSize="12"
+ Command="{Binding BindingContext.EliminarTareaCommand,
+Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+ CommandParameter="{Binding .}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

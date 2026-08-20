@@ -1,0 +1,101 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:AppDeTareas.Converters"
+             x:Class="AppDeTareas.CategoriasPage"
+             Title="Categorías">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:HexToColorConverter x:Key="HexToColorConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    <!-- 7 filas: 2 campos de formulario, la etiqueta y la paleta de
+ colores, el color elegido, el botón, y la lista -->
+    <Grid Padding="20"
+          RowSpacing="12"
+          RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*">
+        <Entry Grid.Row="0"
+               Placeholder="Nombre de la categoría"
+               Text="{Binding NuevoNombre}" />
+        <Entry Grid.Row="1"
+               Placeholder="Descripción"
+               Text="{Binding NuevaDescripcion}" />
+        <Label Grid.Row="2"
+               Text="Elige un color para la categoría"
+               FontAttributes="Bold" />
+        <!-- Paleta de colores: una fila horizontal de "swatches".
+ SelectionMode="Single" + SelectedItem enlazan directamente
+ el color tocado con la propiedad NuevoColor del ViewModel,
+ sin necesidad de comandos ni gestos personalizados. -->
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding ColoresDisponibles}"
+                        SelectionMode="Single"
+                        SelectedItem="{Binding NuevoColor}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Horizontal"
+                                   ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <!-- Cada "swatch" es un círculo de color. El punto
+ (.) representa el propio string de color de la
+paleta (por ejemplo, "#00A896"). -->
+                    <Border StrokeThickness="0"
+                            WidthRequest="36"
+                            HeightRequest="36">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="18" />
+                        </Border.StrokeShape>
+                        <BoxView Color="{Binding ., Converter={StaticResource HexToColorConverter}}" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <!-- Vista previa del color actualmente elegido, para que el
+ usuario confirme su selección antes de guardar. -->
+        <HorizontalStackLayout Grid.Row="4"
+                               Spacing="10">
+            <Label Text="Color elegido:"
+                   VerticalOptions="Center" />
+            <BoxView WidthRequest="24"
+                     HeightRequest="24"
+                     Color="{Binding NuevoColor, Converter={StaticResource
+HexToColorConverter}}" />
+        </HorizontalStackLayout>
+        <Button Grid.Row="5"
+                Text="Agregar categoría"
+                Command="{Binding AgregarCategoriaCommand}" />
+        <CollectionView Grid.Row="6"
+                        ItemsSource="{Binding Categorias}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          Padding="0,6">
+                        <!-- Pequeño cuadro de color: reutiliza el mismo
+ conversor que ahora vive en App.xaml -->
+                        <BoxView Grid.Column="0"
+                                 WidthRequest="18"
+                                 HeightRequest="18"
+                                 Color="{Binding Color, Converter={StaticResource
+HexToColorConverter}}"
+                                 VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Nombre}"
+                               Margin="10,0,0,0"
+                               VerticalOptions="Center" />
+                        <!-- Igual patrón que en MainPage: se sube por l
+ ancestros hasta la ContentPage para llegar al
+comando del ViewModel -->
+                        <Button Grid.Column="2"
+                                Text="Eliminar"
+                                FontSize="12"
+                                Command="{Binding
+BindingContext.EliminarCategoriaCommand, Source={RelativeSource AncestorType={x:Type
+ContentPage}}}"
+                                CommandParameter="{Binding .}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
+
